@@ -1,0 +1,109 @@
+(function () {
+  "use strict";
+
+  class Orrery {
+    constructor() {
+      this.arms = [
+        { name: "SOL", angle: -42, target: 0, speed: 18, selected: true, alignedTime: 0 },
+        { name: "LUNA", angle: 48, target: 120, speed: 14, selected: false, alignedTime: 0 },
+        { name: "MARS", angle: 138, target: 240, speed: 11, selected: false, alignedTime: 0 }
+      ];
+      this.sunAngle = 0;
+      this.completed = false;
+      this.completedTime = 0;
+      this.retrograde = false;
+      this.cycleTime = 0;
+      this.alignmentWindow = false;
+      this.retrograde = false;
+      this.cycleTime = 0;
+      this.normalDuration = 9;
+      this.retrogradeDuration = 5;
+      this.alignmentWindow = false;
+    }
+
+    reset() {
+      this.arms[0].angle = -42;
+      this.arms[1].angle = 48;
+      this.arms[2].angle = 138;
+      this.arms.forEach((arm) => arm.alignedTime = 0);
+      this.completed = false;
+      this.completedTime = 0;
+    }
+
+    selectNext(direction) {
+      const index = this.arms.findIndex((arm) => arm.selected);
+      this.arms[index].selected = false;
+      const next = (index + direction + this.arms.length) % this.arms.length;
+      this.arms[next].selected = true;
+      return this.arms[next];
+    }
+
+    rotate(deltaDegrees) {
+      const arm = this.arms.find((item) => item.selected);
+      arm.angle = ((arm.angle + deltaDegrees + 180) % 360) - 180;
+    }
+
+    update(deltaTime) {
+      this.cycleTime += deltaTime;
+      const cycleDuration = this.normalDuration + this.retrogradeDuration;
+      const phase = this.cycleTime % cycleDuration;
+      this.retrograde = phase >= this.normalDuration;
+      this.alignmentWindow = phase >= cycleDuration - 2.2;
+
+      const direction = this.retrograde ? -1 : 1;
+      this.sunAngle += deltaTime * 8 * direction;
+      if (this.retrograde) {
+        this.arms[2].angle = this.wrapAngle(this.arms[2].angle - deltaTime * 7);
+      } else {
+        this.arms[2].angle = this.wrapAngle(this.arms[2].angle + deltaTime * 3);
+      }
+      let allAligned = true;
+      this.arms.forEach((arm) => {
+        const angle = ((arm.angle + 180) % 360) - 180;
+        const target = ((arm.target + 180) % 360) - 180;
+        const difference = Math.abs(angle - target);
+        if (difference <= 7) {
+          arm.alignedTime += deltaTime;
+        } else {
+          arm.alignedTime = Math.max(0, arm.alignedTime - deltaTime);
+          allAligned = false;
+        }
+      });
+
+      if (allAligned && this.arms.every((arm) => arm.alignedTime >= 0.6)) {
+        this.completedTime += deltaTime;
+      } else {
+        this.completedTime = Math.max(0, this.completedTime - deltaTime * 0.35);
+      }
+      if (this.completedTime >= 1.8) this.completed = true;
+    }
+
+    isAligned(arm) {
+      const angle = ((arm.angle + 180) % 360) - 180;
+      const target = ((arm.target + 180) % 360) - 180;
+      const difference = Math.abs(angle - target);
+      return difference <= 7;
+    }
+
+    wrapAngle(angle) {
+      return ((angle + 180) % 360) - 180;
+    }
+
+    getCountdown() {
+      const cycleDuration = this.normalDuration + this.retrogradeDuration;
+      const phase = this.cycleTime % cycleDuration;
+      if (this.retrograde) {
+        return {
+          label: "RETROGRADE",
+          seconds: Math.max(0, cycleDuration - phase)
+        };
+      }
+      return {
+        label: "NORMAL",
+        seconds: Math.max(0, this.normalDuration - phase)
+      };
+    }
+  }
+
+  window.OrreryMechanism = Orrery;
+})();
