@@ -44,6 +44,7 @@
       this.levelFinished = false;
       this.gameOver = false;
       this.active = true;
+      this.ui.setLives(3);
       this.pressure.reset(level);
       this.pressure.tanks[0].pressure = this.levelConfig.pressure.a;
       this.pressure.tanks[1].pressure = this.levelConfig.pressure.b;
@@ -297,8 +298,8 @@
         this.triggerGameOver("PRESSURE OVERLOAD", "The manometer network exceeded critical pressure.");
       }
 
-      let pressureComplete = this.pressure.completed;
-      if (this.level === 2) pressureComplete = false;
+      let pressureComplete =
+        this.level === 2 ? true : this.pressure.completed;
       const orreryComplete = this.levelConfig.orrery ? this.orrery.completed : true;
       if (pressureComplete && orreryComplete && !this.levelFinished) {
         this.triggerVictory();
