@@ -119,6 +119,21 @@ Final validation completed:
 
 Open `index.html` directly in Chrome, Edge, or Firefox. No installation or web server is required.
 
+## GitHub Pages
+
+The project is a static browser game and does not require a build step.
+
+1. Push `main` to the GitHub repository.
+2. Open **Repository Settings → Pages**.
+3. Under **Build and deployment**, select **Deploy from a branch**.
+4. Select `main` and `/ (root)`, then save.
+5. Wait for GitHub Pages to publish the repository.
+
+The game entry point is `orrery-manometer/index.html`. If the repository is
+published from the root, open the game at:
+
+`https://<github-user>.github.io/<repository>/orrery-manometer/`
+
 ## Controls
 
 - **W/A/S/D** or arrow keys: Move
