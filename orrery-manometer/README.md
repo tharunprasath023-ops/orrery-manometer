@@ -119,6 +119,16 @@ Final validation completed:
 
 Open `index.html` directly in Chrome, Edge, or Firefox. No installation or web server is required.
 
+## Tests
+
+The core game systems have regression tests using Node.js's built-in test runner. From this directory, run:
+
+```bash
+npm test
+```
+
+Node.js 18 or newer is required to run the tests. The browser game itself does not require Node.js.
+
 ## GitHub Pages
 
 The project is a static browser game and does not require a build step.

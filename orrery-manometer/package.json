@@ -1,0 +1,7 @@
+{
+  "name": "orrery-manometer",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}

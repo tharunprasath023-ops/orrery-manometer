@@ -1,0 +1,104 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const projectRoot = path.resolve(__dirname, "..");
+
+function loadModule(filename, storageValues = new Map()) {
+  const localStorage = {
+    getItem(key) {
+      return storageValues.has(key) ? storageValues.get(key) : null;
+    },
+    setItem(key, value) {
+      storageValues.set(key, String(value));
+    },
+    removeItem(key) {
+      storageValues.delete(key);
+    }
+  };
+  const sandbox = { localStorage };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(
+    fs.readFileSync(path.join(projectRoot, "js", filename), "utf8"),
+    sandbox,
+    { filename }
+  );
+  return sandbox;
+}
+
+test("open pressure valve transfers pressure without changing the total", () => {
+  const { OrreryPressureSystem } = loadModule("pressureSystem.js");
+  const pressure = new OrreryPressureSystem();
+  pressure.reset(1);
+  const total = pressure.tanks.reduce((sum, tank) => sum + tank.pressure, 0);
+
+  pressure.setValve(true);
+  pressure.update(0.1);
+
+  assert.ok(pressure.tanks[0].pressure < 68);
+  assert.ok(pressure.tanks[1].pressure > 32);
+  assert.equal(pressure.tanks[0].pressure + pressure.tanks[1].pressure, total);
+});
+
+test("closed pressure valve prevents flow", () => {
+  const { OrreryPressureSystem } = loadModule("pressureSystem.js");
+  const pressure = new OrreryPressureSystem();
+  pressure.reset(1);
+
+  pressure.update(1);
+
+  assert.equal(pressure.tanks[0].pressure, 68);
+  assert.equal(pressure.tanks[1].pressure, 32);
+});
+
+test("pressure equalization completes after a stable balance", () => {
+  const { OrreryPressureSystem } = loadModule("pressureSystem.js");
+  const pressure = new OrreryPressureSystem();
+  pressure.reset(1);
+  pressure.setValve(true);
+
+  for (let frame = 0; frame < 600; frame += 1) {
+    pressure.update(1 / 60);
+  }
+
+  assert.equal(pressure.completed, true);
+  assert.ok(Math.abs(pressure.tanks[0].pressure - pressure.tanks[1].pressure) <= 5);
+});
+
+test("selected orrery arm rotation stays within the signed circle", () => {
+  const { OrreryMechanism } = loadModule("orrery.js");
+  const orrery = new OrreryMechanism();
+
+  for (let turn = 0; turn < 48; turn += 1) {
+    orrery.rotate(8);
+  }
+
+  assert.ok(orrery.arms[0].angle >= -180);
+  assert.ok(orrery.arms[0].angle < 180);
+});
+
+test("completing a level unlocks the next level and retains its best score", () => {
+  const { OrreryStorage } = loadModule("storage.js");
+  const storage = new OrreryStorage();
+
+  storage.completeLevel(1, 2);
+  storage.completeLevel(1, 1);
+
+  assert.equal(storage.load().unlocked, 2);
+  assert.equal(storage.load().scores[0], 2);
+});
+
+test("invalid saved progress falls back to fresh progress", () => {
+  const storageValues = new Map([["g0903_progress", "{invalid"]]);
+  const { OrreryStorage } = loadModule("storage.js", storageValues);
+
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(new OrreryStorage().load())),
+    { unlocked: 1, scores: [], blowouts: 0, noise: 0 }
+  );
+});
