@@ -13,21 +13,24 @@
       this.completedTime = 0;
       this.retrograde = false;
       this.cycleTime = 0;
-      this.alignmentWindow = false;
-      this.retrograde = false;
-      this.cycleTime = 0;
       this.normalDuration = 9;
       this.retrogradeDuration = 5;
       this.alignmentWindow = false;
     }
 
     reset() {
-      this.arms[0].angle = -42;
-      this.arms[1].angle = 48;
-      this.arms[2].angle = 138;
-      this.arms.forEach((arm) => arm.alignedTime = 0);
+      const initialAngles = [-42, 48, 138];
+      this.arms.forEach((arm, index) => {
+        arm.angle = initialAngles[index];
+        arm.alignedTime = 0;
+        arm.selected = index === 0;
+      });
+      this.sunAngle = 0;
       this.completed = false;
       this.completedTime = 0;
+      this.cycleTime = 0;
+      this.retrograde = false;
+      this.alignmentWindow = false;
     }
 
     selectNext(direction) {

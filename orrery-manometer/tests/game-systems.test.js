@@ -98,6 +98,24 @@ test("selected orrery arm rotation stays within the signed circle", () => {
   assert.ok(orrery.arms[0].angle < 180);
 });
 
+test("orrery reset restores cycle timing and initial arm selection", () => {
+  const { OrreryMechanism } = loadModule("orrery.js");
+  const orrery = new OrreryMechanism();
+  orrery.selectNext(1);
+  orrery.update(12.5);
+
+  assert.equal(orrery.retrograde, true);
+  assert.equal(orrery.alignmentWindow, true);
+
+  orrery.reset();
+
+  assert.equal(orrery.cycleTime, 0);
+  assert.equal(orrery.retrograde, false);
+  assert.equal(orrery.alignmentWindow, false);
+  assert.equal(orrery.arms[0].selected, true);
+  assert.equal(orrery.arms[1].selected, false);
+});
+
 test("player movement respects configured observatory bounds", () => {
   const { OrreryConfig, OrreryPlayer } = loadModule(
     "config.js",
