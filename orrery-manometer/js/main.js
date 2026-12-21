@@ -340,9 +340,8 @@
     showScreen("mainMenu");
   });
   document.getElementById("gameOverRestart").addEventListener("click", () => {
-    const level = gameWorld.level;
     showScreen("");
-    gameWorld.start(level);
+    gameWorld.restartFromCheckpoint();
     state = "game";
   });
   document.getElementById("nextLevelButton").addEventListener("click", () => {

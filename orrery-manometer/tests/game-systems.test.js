@@ -238,6 +238,46 @@ test("sentry investigates a noise event once and resumes patrol after searching"
   assert.equal(sentry.investigationTarget, null);
 });
 
+test("orrery level checkpoints are safe spawn points within interaction range", () => {
+  const { OrreryConfig, OrreryLevels, OrreryPlayer } = loadModule(
+    "config.js",
+    new Map(),
+    ["levels.js", "player.js"]
+  );
+  const floorY = 500;
+  const orreryObstacle = {
+    x: OrreryConfig.world.orrery.collision.x,
+    y: floorY - 24,
+    width: OrreryConfig.world.orrery.collision.width,
+    height: 24
+  };
+
+  OrreryLevels.levels.filter((level) => level.orrery).forEach((level) => {
+    const player = new OrreryPlayer(level.checkpoint, floorY);
+    assert.equal(player.collides(player.x, player.y, [orreryObstacle]), false);
+    assert.ok(Math.abs(player.x - OrreryConfig.world.orrery.centerX) <=
+      OrreryConfig.world.interactionDistance);
+  });
+});
+
+test("checkpoint recovery preserves remaining lives", () => {
+  const { OrreryGame } = loadModule("config.js", new Map(), ["game.js"]);
+  const game = {
+    level: 4,
+    ui: { lives: 2 },
+    start(level, options) {
+      this.startedLevel = level;
+      this.startOptions = options;
+    }
+  };
+
+  OrreryGame.prototype.restartFromCheckpoint.call(game);
+
+  assert.equal(game.startedLevel, 4);
+  assert.equal(game.startOptions.lives, 2);
+  assert.equal(game.startOptions.spawnAtCheckpoint, true);
+});
+
 test("completing a level unlocks the next level and retains its best score", () => {
   const { OrreryStorage } = loadModule("storage.js");
   const storage = new OrreryStorage();

@@ -20,7 +20,7 @@
       orrery: true,
       retrograde: false,
       pressure: { a: 72, b: 28 },
-      checkpoint: 1300
+      checkpoint: 1220
     },
     {
       number: 3,
@@ -30,7 +30,7 @@
       orrery: true,
       retrograde: true,
       pressure: { a: 78, b: 24 },
-      checkpoint: 1300
+      checkpoint: 1220
     },
     {
       number: 4,
@@ -50,7 +50,7 @@
       orrery: true,
       retrograde: true,
       pressure: { a: 82, b: 20 },
-      checkpoint: 1300
+      checkpoint: 1220
     }
   ];
 

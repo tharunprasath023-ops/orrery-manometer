@@ -37,7 +37,7 @@
       this.bindMechanismControls();
     }
 
-    start(level) {
+    start(level, { lives = 3, spawnAtCheckpoint = false } = {}) {
       this.level = level;
       this.levelConfig = window.OrreryLevels.getLevel(level);
       this.levelTime = 0;
@@ -45,7 +45,7 @@
       this.levelFinished = false;
       this.gameOver = false;
       this.active = true;
-      this.ui.setLives(3);
+      this.ui.setLives(lives);
       this.pressure.reset(level);
       this.pressure.tanks[0].pressure = this.levelConfig.pressure.a;
       this.pressure.tanks[1].pressure = this.levelConfig.pressure.b;
@@ -58,9 +58,20 @@
       document.getElementById("mechanismPanel").classList.remove("visible");
       document.getElementById("orreryPanel").classList.remove("visible");
       const floorY = this.getFloorY();
-      this.player = new window.OrreryPlayer(150, floorY);
+      this.player = new window.OrreryPlayer(
+        spawnAtCheckpoint ? this.checkpointX : 150,
+        floorY
+      );
       this.cameraX = 0;
       this.interactionCooldown = 0;
+    }
+
+    restartFromCheckpoint() {
+      if (this.ui.lives > 0) {
+        this.start(this.level, { lives: this.ui.lives, spawnAtCheckpoint: true });
+      } else {
+        this.start(this.level);
+      }
     }
 
     stop() {
@@ -146,6 +157,8 @@
       this.gameOver = true;
       this.active = false;
       this.ui.setLives(this.ui.lives - 1);
+      document.getElementById("gameOverRestart").textContent =
+        this.ui.lives > 0 ? "RECOVER AT CHECKPOINT" : "RESTART LEVEL";
       this.audio.alert();
       document.getElementById("failureTitle").textContent = title;
       document.getElementById("failureReason").textContent = reason;
