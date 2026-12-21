@@ -15,12 +15,12 @@
       this.interactHint = "";
     }
 
-    update(deltaTime, input, collisionRects) {
-      const left = input.isDown("a", "A", "ArrowLeft");
-      const right = input.isDown("d", "D", "ArrowRight");
+    update(deltaTime, input, collisionRects, controlsEnabled = true) {
+      const left = controlsEnabled && input.isDown("a", "A", "ArrowLeft");
+      const right = controlsEnabled && input.isDown("d", "D", "ArrowRight");
       let movement = (right ? 1 : 0) - (left ? 1 : 0);
 
-      this.hiding = input.isDown(" ");
+      this.hiding = controlsEnabled && input.isDown(" ");
       this.moving = movement !== 0 && !this.hiding;
 
       if (this.moving) {

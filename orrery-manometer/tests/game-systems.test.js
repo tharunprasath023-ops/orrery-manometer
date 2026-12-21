@@ -102,6 +102,22 @@ test("player movement respects configured observatory bounds", () => {
   assert.equal(player.x, OrreryConfig.world.playerBounds.maximumX);
 });
 
+test("player movement and hiding are disabled while a mechanism panel is open", () => {
+  const { OrreryPlayer } = loadModule("config.js", new Map(), ["player.js"]);
+  const player = new OrreryPlayer(310, 0);
+  const input = {
+    isDown(...keys) {
+      return keys.includes("d") || keys.includes(" ");
+    }
+  };
+
+  player.update(1, input, [], false);
+
+  assert.equal(player.x, 310);
+  assert.equal(player.moving, false);
+  assert.equal(player.hiding, false);
+});
+
 test("canvas clicks open nearby tank controls only within interaction range", () => {
   const { OrreryConfig, OrreryGame } = loadModule(
     "config.js",

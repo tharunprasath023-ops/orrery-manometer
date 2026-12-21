@@ -252,7 +252,7 @@
         width: rect.width,
         height: 24
       }));
-      this.player.update(deltaTime, input, obstacles);
+      this.player.update(deltaTime, input, obstacles, !this.panelOpen && !this.orreryOpen);
       if (this.player.moving && this.level >= 4) {
         this.stealth.makeNoise(this.player.x, 12);
       }
