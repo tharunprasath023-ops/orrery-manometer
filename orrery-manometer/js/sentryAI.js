@@ -17,11 +17,11 @@
       this.lastNoiseEventId = 0;
     }
 
-    reset(floorY, level) {
+    reset(floorY, levelConfig) {
       this.floorY = floorY;
-      this.x = level >= 5 ? 1850 : 1550;
+      this.x = levelConfig.number >= 5 ? 1850 : 1550;
       this.direction = -1;
-      this.state = level >= 4 ? "PATROL" : "SLEEPING";
+      this.state = levelConfig.sentry ? "PATROL" : "SLEEPING";
       this.investigationTarget = null;
       this.alertProgress = 0;
       this.searchTime = 0;

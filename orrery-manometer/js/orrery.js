@@ -16,6 +16,7 @@
       this.normalDuration = 9;
       this.retrogradeDuration = 5;
       this.alignmentWindow = false;
+      this.retrogradeEnabled = true;
     }
 
     reset() {
@@ -31,6 +32,7 @@
       this.cycleTime = 0;
       this.retrograde = false;
       this.alignmentWindow = false;
+      this.retrogradeEnabled = true;
     }
 
     selectNext(direction) {
@@ -46,12 +48,14 @@
       arm.angle = this.wrapAngle(arm.angle + deltaDegrees);
     }
 
-    update(deltaTime) {
-      this.cycleTime += deltaTime;
+    update(deltaTime, retrogradeEnabled = true) {
+      this.retrogradeEnabled = retrogradeEnabled;
+      if (retrogradeEnabled) this.cycleTime += deltaTime;
+      else this.cycleTime = 0;
       const cycleDuration = this.normalDuration + this.retrogradeDuration;
-      const phase = this.cycleTime % cycleDuration;
-      this.retrograde = phase >= this.normalDuration;
-      this.alignmentWindow = phase >= cycleDuration - 2.2;
+      const phase = retrogradeEnabled ? this.cycleTime % cycleDuration : 0;
+      this.retrograde = retrogradeEnabled && phase >= this.normalDuration;
+      this.alignmentWindow = retrogradeEnabled && phase >= cycleDuration - 2.2;
 
       const direction = this.retrograde ? -1 : 1;
       this.sunAngle += deltaTime * 8 * direction;
@@ -88,6 +92,9 @@
     }
 
     getCountdown() {
+      if (!this.retrogradeEnabled) {
+        return { label: "CONTINUOUS", seconds: 0 };
+      }
       const cycleDuration = this.normalDuration + this.retrogradeDuration;
       const phase = this.cycleTime % cycleDuration;
       if (this.retrograde) {

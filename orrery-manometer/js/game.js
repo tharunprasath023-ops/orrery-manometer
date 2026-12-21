@@ -57,7 +57,7 @@
       this.orreryOpen = false;
       this.orrery.reset();
       this.stealth.reset();
-      this.sentry.reset(this.getFloorY(), level);
+      this.sentry.reset(this.getFloorY(), this.levelConfig);
       document.getElementById("mechanismPanel").classList.remove("visible");
       document.getElementById("orreryPanel").classList.remove("visible");
       const floorY = this.getFloorY();
@@ -181,17 +181,19 @@
       document.getElementById("armPointer").style.transform =
         "rotate(" + arm.angle + "deg)";
       document.getElementById("rotationMode").textContent =
-        timing.label + " ROTATION";
+        this.levelConfig.retrograde ? timing.label + " ROTATION" : "CONTINUOUS ROTATION";
       document.getElementById("rotationMode").className =
         this.orrery.retrograde ? "retrograde" : "normal";
       document.getElementById("retrogradeCountdown").textContent =
-        timing.seconds.toFixed(1) + "s";
+        this.levelConfig.retrograde ? timing.seconds.toFixed(1) + "s" : "--";
       document.getElementById("timingStatus").textContent =
-        this.orrery.alignmentWindow ? "ALIGNMENT WINDOW OPEN" : "ALIGNMENT WINDOW CLOSED";
+        !this.levelConfig.retrograde
+          ? "TIMING WINDOW NOT REQUIRED"
+          : this.orrery.alignmentWindow ? "ALIGNMENT WINDOW OPEN" : "ALIGNMENT WINDOW CLOSED";
       document.getElementById("timingStatus").className =
         this.orrery.alignmentWindow ? "open" : "";
       document.getElementById("timingFill").style.width =
-        (this.orrery.alignmentWindow ? 100 : 38) + "%";
+        !this.levelConfig.retrograde ? "0%" : (this.orrery.alignmentWindow ? 100 : 38) + "%";
     }
 
     updateMechanismPanel() {
@@ -269,7 +271,7 @@
         height: rect.solidHeight
       }));
       this.player.update(deltaTime, input, obstacles, !this.panelOpen && !this.orreryOpen);
-      if (this.player.moving && this.level >= 4) {
+      if (this.player.moving && this.levelConfig.sentry) {
         this.stealth.makeNoise(this.player.x, 12);
       }
 
@@ -302,10 +304,10 @@
         }
         if (input.wasPressed("ArrowUp")) this.orrery.selectNext(-1);
         if (input.wasPressed("ArrowDown")) this.orrery.selectNext(1);
-        this.orrery.update(deltaTime);
+        this.orrery.update(deltaTime, this.levelConfig.retrograde);
         this.updateOrreryPanel();
-      } else if (this.level >= 2) {
-        this.orrery.update(deltaTime);
+      } else if (this.levelConfig.orrery) {
+        this.orrery.update(deltaTime, this.levelConfig.retrograde);
       }
 
       let nearest = null;
@@ -338,7 +340,7 @@
         document.getElementById("hudObjective").textContent = "Hidden in cover";
       }
 
-      const timingAllowed = this.level < 3 || this.orrery.alignmentWindow;
+      const timingAllowed = !this.levelConfig.retrograde || this.orrery.alignmentWindow;
       this.pressure.update(deltaTime, timingAllowed);
       this.updateMechanismPanel();
 

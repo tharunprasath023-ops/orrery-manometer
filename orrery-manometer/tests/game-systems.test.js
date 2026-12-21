@@ -129,6 +129,33 @@ test("orrery reset restores cycle timing and initial arm selection", () => {
   assert.equal(orrery.arms[1].selected, false);
 });
 
+test("levels without retrograde keep continuous rotation and no timing window", () => {
+  const { OrreryMechanism } = loadModule("orrery.js");
+  const orrery = new OrreryMechanism();
+
+  orrery.update(12.5, false);
+
+  assert.equal(orrery.retrograde, false);
+  assert.equal(orrery.alignmentWindow, false);
+  assert.equal(orrery.cycleTime, 0);
+  assert.equal(orrery.getCountdown().label, "CONTINUOUS");
+});
+
+test("sentry activation follows each level configuration", () => {
+  const { OrreryLevels, OrrerySentry } = loadModule(
+    "config.js",
+    new Map(),
+    ["levels.js", "sentryAI.js"]
+  );
+  const sentry = new OrrerySentry();
+
+  sentry.reset(500, OrreryLevels.getLevel(3));
+  assert.equal(sentry.state, "SLEEPING");
+
+  sentry.reset(500, OrreryLevels.getLevel(4));
+  assert.equal(sentry.state, "PATROL");
+});
+
 test("player movement respects configured observatory bounds", () => {
   const { OrreryConfig, OrreryPlayer } = loadModule(
     "config.js",
@@ -235,14 +262,15 @@ test("right-click closes both mechanism panels", () => {
 });
 
 test("sentry investigates a noise event once and resumes patrol after searching", () => {
-  const { OrreryStealth, OrrerySentry } = loadModule(
+  const { OrreryLevels, OrreryStealth, OrrerySentry } = loadModule(
     "config.js",
     new Map(),
-    ["stealth.js", "sentryAI.js"]
+    ["levels.js", "stealth.js", "sentryAI.js"]
   );
   const stealth = new OrreryStealth();
   const sentry = new OrrerySentry();
-  sentry.reset(500, 4);
+  const level = OrreryLevels.getLevel(4);
+  sentry.reset(500, level);
   stealth.makeNoise(sentry.x, 50);
 
   sentry.hearNoise(stealth.latestNoiseEvent, stealth);
