@@ -102,6 +102,54 @@ test("player movement respects configured observatory bounds", () => {
   assert.equal(player.x, OrreryConfig.world.playerBounds.maximumX);
 });
 
+test("canvas clicks open nearby tank controls only within interaction range", () => {
+  const { OrreryConfig, OrreryGame } = loadModule(
+    "config.js",
+    new Map(),
+    ["game.js"]
+  );
+  const floorY = 500;
+  let openedTank = null;
+  const game = {
+    world: OrreryConfig.world,
+    cameraX: 0,
+    player: { x: 310 },
+    openTankPanel(name) {
+      openedTank = name;
+    }
+  };
+  const click = {
+    mouse: { pressed: true, button: 0, x: 310, y: floorY - 100 }
+  };
+
+  OrreryGame.prototype.handlePointerInput.call(game, click, floorY);
+  assert.equal(openedTank, "TANK A");
+
+  openedTank = null;
+  game.player.x = 1000;
+  OrreryGame.prototype.handlePointerInput.call(game, click, floorY);
+  assert.equal(openedTank, null);
+});
+
+test("right-click closes both mechanism panels", () => {
+  const { OrreryGame } = loadModule("config.js", new Map(), ["game.js"]);
+  const closedPanels = [];
+  const game = {
+    closeTankPanel() {
+      closedPanels.push("tank");
+    },
+    closeOrreryPanel() {
+      closedPanels.push("orrery");
+    }
+  };
+
+  OrreryGame.prototype.handlePointerInput.call(game, {
+    mouse: { pressed: true, button: 2, x: 0, y: 0 }
+  }, 500);
+
+  assert.deepEqual(closedPanels, ["tank", "orrery"]);
+});
+
 test("completing a level unlocks the next level and retains its best score", () => {
   const { OrreryStorage } = loadModule("storage.js");
   const storage = new OrreryStorage();

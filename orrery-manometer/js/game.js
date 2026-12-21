@@ -206,12 +206,45 @@
       return window.innerHeight * 0.74;
     }
 
+    handlePointerInput(input, floorY) {
+      if (!input.mouse.pressed) return;
+      if (input.mouse.button === 2) {
+        this.closeTankPanel();
+        this.closeOrreryPanel();
+        return;
+      }
+      if (input.mouse.button !== 0) return;
+
+      const worldX = input.mouse.x + this.cameraX;
+      const worldY = input.mouse.y;
+      const tank = this.world.tanks.find((item) =>
+        Math.abs(worldX - item.centerX) <= item.collision.width * 0.5 &&
+        worldY >= floorY - 210 && worldY <= floorY
+      );
+      if (tank && Math.abs(this.player.x - tank.centerX) <= this.world.interactionDistance) {
+        this.openTankPanel(tank.name);
+        return;
+      }
+
+      const orrery = this.world.orrery;
+      if (
+        Math.abs(worldX - orrery.centerX) <= 80 &&
+        worldY >= floorY - 150 && worldY <= floorY &&
+        Math.abs(this.player.x - orrery.centerX) <= this.world.interactionDistance
+      ) {
+        this.openOrreryPanel();
+        document.getElementById("hudObjective").textContent =
+          "Align all planetary arms // A / D rotate";
+      }
+    }
+
     update(deltaTime, input) {
       if (!this.active || !this.player) return;
       this.levelTime += deltaTime;
       this.ui.setTimer(this.levelTime);
       this.interactionCooldown = Math.max(0, this.interactionCooldown - deltaTime);
       const floorY = this.getFloorY();
+      this.handlePointerInput(input, floorY);
 
       const obstacles = this.collisionRects.filter((rect) => rect.name === "ORRERY").map((rect) => ({
         x: rect.x,
