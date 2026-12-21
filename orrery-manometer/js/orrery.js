@@ -43,7 +43,7 @@
 
     rotate(deltaDegrees) {
       const arm = this.arms.find((item) => item.selected);
-      arm.angle = ((arm.angle + deltaDegrees + 180) % 360) - 180;
+      arm.angle = this.wrapAngle(arm.angle + deltaDegrees);
     }
 
     update(deltaTime) {
@@ -62,9 +62,7 @@
       }
       let allAligned = true;
       this.arms.forEach((arm) => {
-        const angle = ((arm.angle + 180) % 360) - 180;
-        const target = ((arm.target + 180) % 360) - 180;
-        const difference = Math.abs(angle - target);
+        const difference = Math.abs(this.wrapAngle(arm.angle - arm.target));
         if (difference <= 7) {
           arm.alignedTime += deltaTime;
         } else {
@@ -82,14 +80,11 @@
     }
 
     isAligned(arm) {
-      const angle = ((arm.angle + 180) % 360) - 180;
-      const target = ((arm.target + 180) % 360) - 180;
-      const difference = Math.abs(angle - target);
-      return difference <= 7;
+      return Math.abs(this.wrapAngle(arm.angle - arm.target)) <= 7;
     }
 
     wrapAngle(angle) {
-      return ((angle + 180) % 360) - 180;
+      return ((angle + 180) % 360 + 360) % 360 - 180;
     }
 
     getCountdown() {

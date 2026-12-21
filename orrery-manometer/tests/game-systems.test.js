@@ -98,6 +98,19 @@ test("selected orrery arm rotation stays within the signed circle", () => {
   assert.ok(orrery.arms[0].angle < 180);
 });
 
+test("negative orrery rotation wraps angles and alignment across zero", () => {
+  const { OrreryMechanism } = loadModule("orrery.js");
+  const orrery = new OrreryMechanism();
+
+  for (let turn = 0; turn < 30; turn += 1) {
+    orrery.rotate(-8);
+  }
+
+  assert.equal(orrery.arms[0].angle, 78);
+  assert.equal(orrery.wrapAngle(-181), 179);
+  assert.equal(orrery.isAligned({ angle: 179, target: -179 }), true);
+});
+
 test("orrery reset restores cycle timing and initial arm selection", () => {
   const { OrreryMechanism } = loadModule("orrery.js");
   const orrery = new OrreryMechanism();
