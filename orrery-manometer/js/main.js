@@ -268,7 +268,7 @@
 
   function buildLevelGrid() {
     const grid = document.getElementById("levelGrid");
-    const progress = JSON.parse(localStorage.getItem("g0903_progress") || '{"unlocked":1,"scores":[]}');
+    const progress = gameWorld.storage.load();
     grid.innerHTML = "";
     levels.forEach((level, index) => {
       const button = document.createElement("button");

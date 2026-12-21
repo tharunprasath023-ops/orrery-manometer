@@ -7,14 +7,34 @@
     }
 
     load() {
+      let value;
       try {
-        const value = JSON.parse(localStorage.getItem(this.key));
-        return value && typeof value === "object"
-          ? value
-          : { unlocked: 1, scores: [], blowouts: 0, noise: 0 };
+        const saved = localStorage.getItem(this.key);
+        value = saved === null ? null : JSON.parse(saved);
       } catch (error) {
-        return { unlocked: 1, scores: [], blowouts: 0, noise: 0 };
+        return this.defaultProgress();
       }
+
+      if (!value || typeof value !== "object" || Array.isArray(value)) {
+        return this.defaultProgress();
+      }
+
+      const scores = Array.isArray(value.scores)
+        ? Array.from(value.scores).slice(0, 5).map((score) =>
+          Number.isInteger(score) ? Math.max(0, Math.min(3, score)) : 0)
+        : [];
+      return {
+        unlocked: Number.isInteger(value.unlocked)
+          ? Math.max(1, Math.min(5, value.unlocked))
+          : 1,
+        scores,
+        blowouts: Number.isFinite(value.blowouts) ? Math.max(0, value.blowouts) : 0,
+        noise: Number.isFinite(value.noise) ? Math.max(0, value.noise) : 0
+      };
+    }
+
+    defaultProgress() {
+      return { unlocked: 1, scores: [], blowouts: 0, noise: 0 };
     }
 
     save(progress) {

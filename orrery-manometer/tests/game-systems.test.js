@@ -102,3 +102,19 @@ test("invalid saved progress falls back to fresh progress", () => {
     { unlocked: 1, scores: [], blowouts: 0, noise: 0 }
   );
 });
+
+test("saved progress is normalized before it is used", () => {
+  const savedProgress = {
+    unlocked: 99,
+    scores: [4, -1, "3", 2],
+    blowouts: -5,
+    noise: "loud"
+  };
+  const storageValues = new Map([["g0903_progress", JSON.stringify(savedProgress)]]);
+  const { OrreryStorage } = loadModule("storage.js", storageValues);
+
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(new OrreryStorage().load())),
+    { unlocked: 5, scores: [3, 0, 0, 2], blowouts: 0, noise: 0 }
+  );
+});
