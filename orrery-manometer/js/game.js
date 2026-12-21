@@ -6,7 +6,8 @@
       this.canvas = canvas;
       this.ctx = ctx;
       this.level = 1;
-      this.worldWidth = 2600;
+      this.world = window.OrreryConfig.world;
+      this.worldWidth = this.world.width;
       this.cameraX = 0;
       this.player = null;
       this.active = false;
@@ -17,7 +18,7 @@
       this.orreryOpen = false;
       this.stealth = new window.OrreryStealth();
       this.sentry = new window.OrrerySentry();
-      this.hidingLocations = [720, 1780];
+      this.hidingLocations = this.world.hidingLocations;
       this.levelConfig = window.OrreryLevels.getLevel(1);
       this.levelTime = 0;
       this.checkpointX = 150;
@@ -27,11 +28,11 @@
       this.audio = new window.OrreryAudio();
       this.ui = new window.OrreryUI();
 
-      this.collisionRects = [
-        { x: 230, y: 0, width: 160, height: 210, name: "TANK A" },
-        { x: 2210, y: 0, width: 160, height: 210, name: "TANK B" },
-        { x: 1240, y: 0, width: 120, height: 150, name: "ORRERY" }
-      ];
+      this.collisionRects = this.world.tanks.map((tank) =>
+        Object.assign({ name: tank.name }, tank.collision)
+      ).concat([
+        Object.assign({ name: "ORRERY" }, this.world.orrery.collision)
+      ]);
 
       this.bindMechanismControls();
     }
@@ -259,7 +260,7 @@
       }
 
       let nearest = null;
-      let nearestDistance = 115;
+      let nearestDistance = this.world.interactionDistance;
       this.collisionRects.forEach((rect) => {
         const rectCenter = rect.x + rect.width * 0.5;
         const distance = Math.abs(this.player.x - rectCenter);
@@ -326,9 +327,8 @@
         ctx.fill();
       }
 
-      this.drawTank(310, floorY, "A");
-      this.drawTank(2290, floorY, "B");
-      this.drawOrreryObelisk(1300, floorY);
+      this.world.tanks.forEach((tank) => this.drawTank(tank.centerX, floorY, tank.id));
+      this.drawOrreryObelisk(this.world.orrery.centerX, floorY);
       this.drawHidingLocations(floorY);
 
       ctx.restore();
@@ -448,7 +448,7 @@
 
     drawHidingLocations(floorY) {
       const ctx = this.ctx;
-      [720, 1780].forEach((x) => {
+      this.hidingLocations.forEach((x) => {
         ctx.fillStyle = "#171a1a";
         ctx.strokeStyle = "#625137";
         ctx.lineWidth = 3;

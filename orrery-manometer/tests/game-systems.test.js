@@ -8,7 +8,7 @@ const vm = require("node:vm");
 
 const projectRoot = path.resolve(__dirname, "..");
 
-function loadModule(filename, storageValues = new Map()) {
+function loadModule(filename, storageValues = new Map(), additionalFiles = []) {
   const localStorage = {
     getItem(key) {
       return storageValues.has(key) ? storageValues.get(key) : null;
@@ -23,11 +23,13 @@ function loadModule(filename, storageValues = new Map()) {
   const sandbox = { localStorage };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(
-    fs.readFileSync(path.join(projectRoot, "js", filename), "utf8"),
-    sandbox,
-    { filename }
-  );
+  [filename, ...additionalFiles].forEach((moduleName) => {
+    vm.runInContext(
+      fs.readFileSync(path.join(projectRoot, "js", moduleName), "utf8"),
+      sandbox,
+      { filename: moduleName }
+    );
+  });
   return sandbox;
 }
 
@@ -80,6 +82,24 @@ test("selected orrery arm rotation stays within the signed circle", () => {
 
   assert.ok(orrery.arms[0].angle >= -180);
   assert.ok(orrery.arms[0].angle < 180);
+});
+
+test("player movement respects configured observatory bounds", () => {
+  const { OrreryConfig, OrreryPlayer } = loadModule(
+    "config.js",
+    new Map(),
+    ["player.js"]
+  );
+  const player = new OrreryPlayer(2500, 0);
+  const input = {
+    isDown(...keys) {
+      return keys.includes("d") || keys.includes("D");
+    }
+  };
+
+  player.update(1, input, []);
+
+  assert.equal(player.x, OrreryConfig.world.playerBounds.maximumX);
 });
 
 test("completing a level unlocks the next level and retains its best score", () => {

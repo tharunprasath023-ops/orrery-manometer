@@ -7,8 +7,8 @@
       this.floorY = 0;
       this.direction = -1;
       this.state = "SLEEPING";
-      this.patrolMin = 980;
-      this.patrolMax = 2100;
+      this.patrolMin = window.OrreryConfig.world.sentryPatrol.minimumX;
+      this.patrolMax = window.OrreryConfig.world.sentryPatrol.maximumX;
       this.speed = 48;
       this.investigationTarget = null;
       this.alertProgress = 0;

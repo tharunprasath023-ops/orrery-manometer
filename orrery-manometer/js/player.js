@@ -30,7 +30,8 @@
         if (!this.collides(nextX, this.y, collisionRects)) this.x = nextX;
       }
 
-      this.x = Math.max(70, Math.min(2530, this.x));
+      const bounds = window.OrreryConfig.world.playerBounds;
+      this.x = Math.max(bounds.minimumX, Math.min(bounds.maximumX, this.x));
     }
 
     collides(x, y, rects) {
