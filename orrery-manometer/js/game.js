@@ -29,9 +29,12 @@
       this.ui = new window.OrreryUI();
 
       this.collisionRects = this.world.tanks.map((tank) =>
-        Object.assign({ name: tank.name }, tank.collision)
+        Object.assign({ name: tank.name, solidHeight: tank.solidHeight }, tank.collision)
       ).concat([
-        Object.assign({ name: "ORRERY" }, this.world.orrery.collision)
+        Object.assign({
+          name: "ORRERY",
+          solidHeight: this.world.orrery.solidHeight
+        }, this.world.orrery.collision)
       ]);
 
       this.bindMechanismControls();
@@ -259,11 +262,11 @@
       const floorY = this.getFloorY();
       this.handlePointerInput(input, floorY);
 
-      const obstacles = this.collisionRects.filter((rect) => rect.name === "ORRERY").map((rect) => ({
+      const obstacles = this.collisionRects.map((rect) => ({
         x: rect.x,
-        y: floorY - 24,
+        y: floorY - rect.solidHeight,
         width: rect.width,
-        height: 24
+        height: rect.solidHeight
       }));
       this.player.update(deltaTime, input, obstacles, !this.panelOpen && !this.orreryOpen);
       if (this.player.moving && this.level >= 4) {

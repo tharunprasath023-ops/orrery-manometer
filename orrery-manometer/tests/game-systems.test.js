@@ -163,6 +163,29 @@ test("player movement and hiding are disabled while a mechanism panel is open", 
   assert.equal(player.hiding, false);
 });
 
+test("player collision stops movement at the tank while keeping it in reach", () => {
+  const { OrreryConfig, OrreryPlayer } = loadModule("config.js", new Map(), ["player.js"]);
+  const floorY = 500;
+  const tank = OrreryConfig.world.tanks[0];
+  const obstacle = {
+    x: tank.collision.x,
+    y: floorY - tank.solidHeight,
+    width: tank.collision.width,
+    height: tank.solidHeight
+  };
+  const player = new OrreryPlayer(obstacle.x - 15, floorY);
+  const input = {
+    isDown(...keys) {
+      return keys.includes("d");
+    }
+  };
+
+  player.update(0.1, input, [obstacle]);
+
+  assert.equal(player.x, obstacle.x - 15);
+  assert.ok(Math.abs(player.x - tank.centerX) <= OrreryConfig.world.interactionDistance);
+});
+
 test("canvas clicks open nearby tank controls only within interaction range", () => {
   const { OrreryConfig, OrreryGame } = loadModule(
     "config.js",
