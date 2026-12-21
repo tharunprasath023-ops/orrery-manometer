@@ -25,8 +25,9 @@
       if (this.valve.open && !this.valve.blowout && flowAllowed) {
         const a = this.tanks[0];
         const b = this.tanks[1];
-        const flow = (a.pressure - b.pressure) * this.valve.conductance * deltaTime;
-        const transfer = Math.max(-b.pressure, Math.min(a.pressure, flow));
+        const difference = a.pressure - b.pressure;
+        const transfer = difference *
+          (1 - Math.exp(-2 * this.valve.conductance * deltaTime)) / 2;
         a.pressure -= transfer;
         b.pressure += transfer;
       }

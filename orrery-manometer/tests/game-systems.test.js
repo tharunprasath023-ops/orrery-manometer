@@ -58,6 +58,20 @@ test("closed pressure valve prevents flow", () => {
   assert.equal(pressure.tanks[1].pressure, 32);
 });
 
+test("pressure transfer approaches equilibrium without overshooting on a long frame", () => {
+  const { OrreryPressureSystem } = loadModule("pressureSystem.js");
+  const pressure = new OrreryPressureSystem();
+  pressure.reset(1);
+  pressure.setValve(true);
+
+  pressure.update(1);
+
+  assert.ok(pressure.tanks[0].pressure >= pressure.tanks[1].pressure);
+  assert.ok(Math.abs(pressure.tanks[0].pressure - pressure.tanks[1].pressure) < 1);
+  assert.ok(Math.abs(pressure.tanks[0].pressure + pressure.tanks[1].pressure - 100) < 1e-9);
+  assert.equal(pressure.valve.blowout, false);
+});
+
 test("pressure equalization completes after a stable balance", () => {
   const { OrreryPressureSystem } = loadModule("pressureSystem.js");
   const pressure = new OrreryPressureSystem();
