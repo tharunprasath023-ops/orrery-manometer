@@ -7,6 +7,8 @@
       this.alert = 0;
       this.source = null;
       this.decayDelay = 0;
+      this.noiseEventId = 0;
+      this.latestNoiseEvent = null;
     }
 
     reset() {
@@ -14,12 +16,18 @@
       this.alert = 0;
       this.source = null;
       this.decayDelay = 0;
+      this.noiseEventId = 0;
+      this.latestNoiseEvent = null;
     }
 
     makeNoise(sourceX, intensity) {
       this.source = sourceX;
       this.noise = Math.min(100, Math.max(this.noise, intensity));
       this.decayDelay = 1.2;
+      if (intensity >= 18) {
+        this.noiseEventId += 1;
+        this.latestNoiseEvent = { id: this.noiseEventId, sourceX, intensity };
+      }
     }
 
     update(deltaTime, player, hidingLocations) {

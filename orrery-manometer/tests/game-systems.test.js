@@ -211,6 +211,33 @@ test("right-click closes both mechanism panels", () => {
   assert.deepEqual(closedPanels, ["tank", "orrery"]);
 });
 
+test("sentry investigates a noise event once and resumes patrol after searching", () => {
+  const { OrreryStealth, OrrerySentry } = loadModule(
+    "config.js",
+    new Map(),
+    ["stealth.js", "sentryAI.js"]
+  );
+  const stealth = new OrreryStealth();
+  const sentry = new OrrerySentry();
+  sentry.reset(500, 4);
+  stealth.makeNoise(sentry.x, 50);
+
+  sentry.hearNoise(stealth.latestNoiseEvent, stealth);
+  const alertAfterFirstHearing = stealth.alert;
+  sentry.hearNoise(stealth.latestNoiseEvent, stealth);
+
+  assert.equal(sentry.state, "INVESTIGATING");
+  assert.equal(stealth.alert, alertAfterFirstHearing);
+
+  sentry.investigationTarget = sentry.x;
+  sentry.searchTime = 2.49;
+  sentry.update(0.02, { x: 0 }, stealth, false);
+  sentry.hearNoise(stealth.latestNoiseEvent, stealth);
+
+  assert.equal(sentry.state, "PATROL");
+  assert.equal(sentry.investigationTarget, null);
+});
+
 test("completing a level unlocks the next level and retains its best score", () => {
   const { OrreryStorage } = loadModule("storage.js");
   const storage = new OrreryStorage();

@@ -259,7 +259,7 @@
 
       const hidden = this.stealth.update(deltaTime, this.player, this.hidingLocations);
       this.sentry.update(deltaTime, this.player, this.stealth, hidden);
-      this.sentry.hearNoise(this.stealth.source, this.stealth.noise, this.stealth);
+      this.sentry.hearNoise(this.stealth.latestNoiseEvent, this.stealth);
       document.getElementById("noiseFill").style.width =
         this.stealth.noise + "%";
       document.getElementById("alertFill").style.width =

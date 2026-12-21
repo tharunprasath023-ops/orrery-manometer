@@ -14,6 +14,7 @@
       this.alertProgress = 0;
       this.searchTime = 0;
       this.footPhase = 0;
+      this.lastNoiseEventId = 0;
     }
 
     reset(floorY, level) {
@@ -24,10 +25,14 @@
       this.investigationTarget = null;
       this.alertProgress = 0;
       this.searchTime = 0;
+      this.lastNoiseEventId = 0;
     }
 
-    hearNoise(sourceX, intensity, stealth) {
+    hearNoise(noiseEvent, stealth) {
+      if (!noiseEvent || noiseEvent.id <= this.lastNoiseEventId) return;
+      this.lastNoiseEventId = noiseEvent.id;
       if (this.state === "SLEEPING") return;
+      const { sourceX, intensity } = noiseEvent;
       const range = 260 + intensity * 2.8;
       if (intensity >= 18 && Math.abs(sourceX - this.x) <= range) {
         this.investigationTarget = sourceX;
@@ -38,10 +43,6 @@
 
     update(deltaTime, player, stealth, hidden) {
       if (this.state === "SLEEPING") return;
-
-      if (stealth.noise >= 18 && this.investigationTarget === null) {
-        this.hearNoise(stealth.source, stealth.noise, stealth);
-      }
 
       if (this.state === "PATROL") {
         this.x += this.direction * this.speed * deltaTime;
