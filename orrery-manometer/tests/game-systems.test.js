@@ -365,3 +365,25 @@ test("saved progress is normalized before it is used", () => {
     { unlocked: 5, scores: [3, 0, 0, 2], blowouts: 0, noise: 0 }
   );
 });
+
+test("settings persist and invalid values are normalized", () => {
+  const { OrreryStorage } = loadModule("storage.js");
+  const storage = new OrreryStorage();
+
+  storage.saveSettings({ volume: 1.5, muted: true, quality: "invalid" });
+
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(storage.loadSettings())),
+    { volume: 1, muted: true, quality: "standard" }
+  );
+});
+
+test("invalid saved settings fall back to defaults", () => {
+  const storageValues = new Map([["g0903_settings", "{invalid"]]);
+  const { OrreryStorage } = loadModule("storage.js", storageValues);
+
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(new OrreryStorage().loadSettings())),
+    { volume: 0.65, muted: false, quality: "standard" }
+  );
+});

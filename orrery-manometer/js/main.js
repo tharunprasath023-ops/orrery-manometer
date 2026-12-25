@@ -12,11 +12,18 @@
   let state = "menu";
   let lastTime = performance.now();
   let ambiencePhase = 0;
-  let quality = "standard";
   let steamParticles = [];
   const input = new window.OrreryInput();
-  const gameWorld = new window.OrreryGame(canvas, ctx);
   const audio = new window.OrreryAudio();
+  const gameWorld = new window.OrreryGame(canvas, ctx, audio);
+  const settings = gameWorld.storage.loadSettings();
+  let quality = settings.quality;
+
+  document.getElementById("volume").value = String(Math.round(settings.volume * 100));
+  document.getElementById("mute").checked = settings.muted;
+  document.getElementById("quality").value = settings.quality;
+  audio.setVolume(settings.volume);
+  audio.setMuted(settings.muted);
 
   const levels = [
     { name: "THE BRASS ENTRANCE", locked: false },
@@ -353,13 +360,21 @@
     alert("Progress reset.");
   });
   document.getElementById("volume").addEventListener("input", (event) => {
-    audio.setVolume(Number(event.target.value) / 100);
+    settings.volume = Number(event.target.value) / 100;
+    audio.setVolume(settings.volume);
+  });
+  document.getElementById("volume").addEventListener("change", () => {
+    gameWorld.storage.saveSettings(settings);
   });
   document.getElementById("mute").addEventListener("change", (event) => {
-    audio.setMuted(event.target.checked);
+    settings.muted = event.target.checked;
+    audio.setMuted(settings.muted);
+    gameWorld.storage.saveSettings(settings);
   });
   document.getElementById("quality").addEventListener("change", (event) => {
     quality = event.target.value;
+    settings.quality = quality;
+    gameWorld.storage.saveSettings(settings);
   });
 
   window.addEventListener("resize", resize);

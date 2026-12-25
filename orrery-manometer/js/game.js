@@ -2,7 +2,7 @@
   "use strict";
 
   class GameWorld {
-    constructor(canvas, ctx) {
+    constructor(canvas, ctx, audio) {
       this.canvas = canvas;
       this.ctx = ctx;
       this.level = 1;
@@ -25,7 +25,7 @@
       this.levelFinished = false;
       this.gameOver = false;
       this.storage = new window.OrreryStorage();
-      this.audio = new window.OrreryAudio();
+      this.audio = audio;
       this.ui = new window.OrreryUI();
 
       this.collisionRects = this.world.tanks.map((tank) =>

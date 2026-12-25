@@ -37,6 +37,40 @@
       return { unlocked: 1, scores: [], blowouts: 0, noise: 0 };
     }
 
+    defaultSettings() {
+      return { volume: 0.65, muted: false, quality: "standard" };
+    }
+
+    normalizeSettings(settings) {
+      const value = settings && typeof settings === "object" && !Array.isArray(settings)
+        ? settings
+        : {};
+      return {
+        volume: Number.isFinite(value.volume)
+          ? Math.max(0, Math.min(1, value.volume))
+          : 0.65,
+        muted: typeof value.muted === "boolean" ? value.muted : false,
+        quality: ["high", "standard", "low"].includes(value.quality)
+          ? value.quality
+          : "standard"
+      };
+    }
+
+    loadSettings() {
+      try {
+        const saved = localStorage.getItem("g0903_settings");
+        return this.normalizeSettings(saved === null ? null : JSON.parse(saved));
+      } catch (error) {
+        return this.defaultSettings();
+      }
+    }
+
+    saveSettings(settings) {
+      const normalized = this.normalizeSettings(settings);
+      localStorage.setItem("g0903_settings", JSON.stringify(normalized));
+      return normalized;
+    }
+
     save(progress) {
       localStorage.setItem(this.key, JSON.stringify(progress));
     }
