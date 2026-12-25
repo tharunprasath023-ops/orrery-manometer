@@ -28,19 +28,34 @@
 
     setNoise(value) {
       const element = document.getElementById("noiseFill");
-      if (element) element.style.width = Math.max(0, Math.min(100, value)) + "%";
+      if (!element) return;
+      const clamped = Math.max(0, Math.min(100, value));
+      element.style.width = clamped + "%";
+      element.classList.toggle("noise-high", clamped >= 70);
     }
 
     setSentry(status, alertPercent) {
       const statusElement = document.getElementById("sentryStatus");
       const alertElement = document.getElementById("alertFill");
-      if (statusElement) statusElement.textContent = status === "PATROL" ? "PATROLLING" : status;
-      if (alertElement) alertElement.style.width = Math.max(0, Math.min(100, alertPercent)) + "%";
+      if (statusElement) {
+        statusElement.textContent = status === "PATROL" ? "PATROLLING" : status;
+        statusElement.classList.toggle("sentry-alert", status === "ALERT");
+        statusElement.classList.toggle("sentry-investigating", status === "INVESTIGATING");
+      }
+      if (alertElement) {
+        const clamped = Math.max(0, Math.min(100, alertPercent));
+        alertElement.style.width = clamped + "%";
+        alertElement.classList.toggle("alert-high", clamped >= 75);
+      }
     }
 
     setPressureWarning(status) {
       const element = document.getElementById("pressureStatus");
-      if (element) element.textContent = status + " PRESSURE";
+      if (!element) return;
+      element.textContent = status + " PRESSURE";
+      element.classList.toggle("pressure-safe", status === "SAFE");
+      element.classList.toggle("pressure-warning", status === "WARNING");
+      element.classList.toggle("pressure-critical", status === "CRITICAL" || status === "DANGER");
     }
   }
 
