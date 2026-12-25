@@ -5,7 +5,7 @@
 ![Game](https://img.shields.io/badge/Game-2D%20Puzzle-blue)
 ![Technology](https://img.shields.io/badge/Technology-HTML%20%7C%20CSS%20%7C%20JavaScript-orange)
 ![Platform](https://img.shields.io/badge/Platform-Web-green)
-![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
+![Status](https://img.shields.io/badge/Status-Playable%20%26%20Tested-brightgreen)
 
 ## 📖 About the Project
 
