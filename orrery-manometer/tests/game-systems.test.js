@@ -440,3 +440,29 @@ test("orrery countdown reports NORMAL, RETROGRADE, and CONTINUOUS phases", () =>
   assert.equal(retro.label, "RETROGRADE");
   assert.ok(retro.seconds > 3 && retro.seconds <= 4);
 });
+
+test("stealth system reports noise labels and decays alert while hiding", () => {
+  const { OrreryStealth } = loadModule("stealth.js");
+  const stealth = new OrreryStealth();
+
+  assert.equal(stealth.getNoiseLabel(), "QUIET");
+  stealth.makeNoise(300, 25);
+  assert.equal(stealth.getNoiseLabel(), "SUSPICIOUS");
+  stealth.makeNoise(300, 50);
+  assert.equal(stealth.getNoiseLabel(), "LOUD");
+  stealth.makeNoise(300, 80);
+  assert.equal(stealth.getNoiseLabel(), "EXPLOSIVE");
+
+  stealth.alert = 40;
+  const hidden = stealth.update(1, { x: 400, hiding: true }, [420]);
+  assert.equal(hidden, true);
+  assert.ok(stealth.alert < 40);
+});
+
+test("level lookup returns matching level and falls back to level 1", () => {
+  const { OrreryLevels } = loadModule("levels.js");
+
+  assert.equal(OrreryLevels.getLevel(3).name, "RETROGRADE CHAMBER");
+  assert.equal(OrreryLevels.getLevel(5).name, "THE GRAND ORRERY");
+  assert.equal(OrreryLevels.getLevel(99).number, 1);
+});
