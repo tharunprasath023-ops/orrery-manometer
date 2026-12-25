@@ -478,3 +478,51 @@ test("player sensitivity clamps within 0.6 to 1.5 and scales movement speed", ()
   player.setSensitivity(1.2);
   assert.equal(player.sensitivity, 1.2);
 });
+
+test("input manager tracks virtual keys, horizontal axis, and clears held keys on blur", () => {
+  const listeners = new Map();
+  const sandbox = {
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    addEventListener(type, fn) { listeners.set(type, fn); },
+    document: { getElementById: () => null }
+  };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(
+    fs.readFileSync(path.join(projectRoot, "js", "input.js"), "utf8"),
+    sandbox,
+    { filename: "input.js" }
+  );
+
+  const input = new sandbox.OrreryInput();
+  input.setVirtualKey("d", true);
+  assert.equal(input.isDown("d"), true);
+  assert.equal(input.wasPressed("d"), true);
+  assert.equal(input.getHorizontalAxis(), 1);
+
+  input.endFrame();
+  assert.equal(input.wasPressed("d"), false);
+
+  listeners.get("blur")();
+  assert.equal(input.isDown("d"), false);
+  assert.equal(input.getHorizontalAxis(), 0);
+});
+
+test("player accelerates smoothly and stops cleanly on release", () => {
+  const { OrreryPlayer } = loadModule("player.js", new Map(), ["config.js"]);
+  const player = new OrreryPlayer(500, 500);
+  let heldRight = true;
+  const input = {
+    isDown: (...keys) => heldRight && keys.some((k) => k === "d" || k === "D" || k === "ArrowRight")
+  };
+
+  player.update(0.05, input, [], true);
+  const v1 = player.vx;
+  player.update(0.1, input, [], true);
+  assert.ok(v1 > 0 && player.vx > v1);
+
+  heldRight = false;
+  player.update(0.2, input, [], true);
+  assert.equal(player.vx, 0);
+  assert.equal(player.moving, false);
+});
