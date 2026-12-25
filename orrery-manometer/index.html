@@ -67,6 +67,7 @@
         </header>
         <div class="settings-list">
           <label><span>MASTER VOLUME</span><input id="volume" type="range" min="0" max="100" value="65"></label>
+          <label><span>CONTROL SENSITIVITY</span><input id="sensitivity" type="range" min="60" max="150" step="5" value="100"></label>
           <label><span>MUTE AUDIO</span><input id="mute" type="checkbox"></label>
           <label><span>DISPLAY QUALITY</span><select id="quality"><option value="high">High</option><option value="standard" selected>Standard</option><option value="low">Low</option></select></label>
           <button id="resetProgress" class="menu-button danger">RESET PROGRESS</button>
@@ -177,6 +178,17 @@
         </div>
       </div>
     </section>
+
+    <div id="touchControls" class="touch-controls" aria-label="Touch controls">
+      <div class="touch-group">
+        <button id="touchLeft" class="touch-btn" data-key="a" aria-label="Move Left">◀</button>
+        <button id="touchRight" class="touch-btn" data-key="d" aria-label="Move Right">▶</button>
+      </div>
+      <div class="touch-group">
+        <button id="touchHide" class="touch-btn touch-action" data-key=" " aria-label="Hide">HIDE</button>
+        <button id="touchInteract" class="touch-btn touch-primary" data-key="e" aria-label="Interact">USE</button>
+      </div>
+    </div>
 
     <section id="victoryMenu" class="screen panel-screen" aria-label="Level victory">
       <div class="panel-shell compact">
