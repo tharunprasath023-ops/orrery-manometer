@@ -526,3 +526,35 @@ test("player accelerates smoothly and stops cleanly on release", () => {
   assert.equal(player.vx, 0);
   assert.equal(player.moving, false);
 });
+
+test("physics helper clamps values, computes distance, and blocks colliding moves", () => {
+  const { OrreryPhysics } = loadModule("physics.js");
+  const physics = new OrreryPhysics();
+
+  assert.equal(physics.clamp(150, 0, 100), 100);
+  assert.equal(physics.clamp(-10, 0, 100), 0);
+  assert.equal(physics.distance(0, 0, 3, 4), 5);
+
+  const entity = { x: 100, y: 200, width: 20, height: 40 };
+  const wall = [{ x: 115, y: 150, width: 30, height: 60 }];
+  assert.equal(physics.moveWithCollision(entity, 10, wall), 100);
+  assert.equal(physics.moveWithCollision(entity, -10, wall), 90);
+});
+
+test("sentry reverses at patrol bounds and enters ALERT when player is spotted", () => {
+  const { OrrerySentry, OrreryStealth } = loadModule("sentryAI.js", new Map(), ["config.js", "stealth.js"]);
+  const sentry = new OrrerySentry();
+  const stealth = new OrreryStealth();
+  sentry.reset(500, { number: 4, sentry: true });
+  sentry.x = sentry.patrolMin + 1;
+  sentry.direction = -1;
+
+  sentry.update(0.1, { x: 2000 }, stealth, true);
+  assert.equal(sentry.x, sentry.patrolMin);
+  assert.equal(sentry.direction, 1);
+
+  sentry.alertProgress = 95;
+  sentry.update(0.5, { x: sentry.x + 20 }, stealth, false);
+  assert.equal(sentry.state, "ALERT");
+  assert.equal(stealth.alert, 100);
+});
