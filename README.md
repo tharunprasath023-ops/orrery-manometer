@@ -76,10 +76,19 @@ Players must:
 | A / D | Rotate selected arm |
 | SPACE | Hide / Take Cover |
 | ESC | Pause game |
-| Left Mouse Click | Operate valves |
+| Left Mouse Click / Tap | Operate valves & mechanisms |
 | Right Mouse Click | Cancel selection |
+| Touch Overlay (`◀`, `▶`, `HIDE`, `USE`) | Mobile & tablet controls |
 
 *Controls may be updated as development progresses.*
+
+## 🧪 Running Tests
+
+Run the automated unit and regression test suite using Node.js:
+
+```bash
+node --test orrery-manometer/tests/game-systems.test.js
+```
 
 ## 🛠️ Technologies Used
 
