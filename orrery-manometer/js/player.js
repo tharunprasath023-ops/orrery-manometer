@@ -8,6 +8,8 @@
       this.width = 28;
       this.height = 54;
       this.speed = 175;
+      this.vx = 0;
+      this.sensitivity = 1;
       this.direction = 1;
       this.moving = false;
       this.hiding = false;
@@ -15,19 +17,39 @@
       this.interactHint = "";
     }
 
+    setSensitivity(value) {
+      const numeric = Number(value);
+      this.sensitivity = Number.isFinite(numeric) ? Math.max(0.6, Math.min(1.5, numeric)) : 1;
+    }
+
     update(deltaTime, input, collisionRects, controlsEnabled = true) {
       const left = controlsEnabled && input.isDown("a", "A", "ArrowLeft");
       const right = controlsEnabled && input.isDown("d", "D", "ArrowRight");
-      let movement = (right ? 1 : 0) - (left ? 1 : 0);
+      const movement = (right ? 1 : 0) - (left ? 1 : 0);
 
       this.hiding = controlsEnabled && input.isDown(" ");
-      this.moving = movement !== 0 && !this.hiding;
+      const targetSpeed = movement !== 0 && !this.hiding ? movement * this.speed * this.sensitivity : 0;
+      const accelRate = targetSpeed !== 0 ? 18 * this.sensitivity : 22;
+      const blend = 1 - Math.exp(-accelRate * Math.max(0, deltaTime));
+      this.vx += (targetSpeed - this.vx) * blend;
+      if (Math.abs(this.vx) < 1 && targetSpeed === 0) this.vx = 0;
 
-      if (this.moving) {
+      this.moving = Math.abs(this.vx) > 2 && !this.hiding;
+
+      if (movement !== 0 && !this.hiding) {
         this.direction = movement;
-        this.walkPhase += deltaTime * 10;
-        const nextX = this.x + movement * this.speed * deltaTime;
-        if (!this.collides(nextX, this.y, collisionRects)) this.x = nextX;
+      }
+
+      if (Math.abs(this.vx) > 0 && !this.hiding) {
+        this.walkPhase += deltaTime * 10 * (Math.abs(this.vx) / this.speed);
+        const nextX = this.x + this.vx * deltaTime;
+        if (!this.collides(nextX, this.y, collisionRects)) {
+          this.x = nextX;
+        } else {
+          this.vx = 0;
+        }
+      } else {
+        this.vx = 0;
       }
 
       const bounds = window.OrreryConfig.world.playerBounds;
