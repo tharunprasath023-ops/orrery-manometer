@@ -420,8 +420,8 @@ test("pressure status reports LOW, SAFE, WARNING, and CRITICAL thresholds", () =
 });
 
 test("orrery countdown reports NORMAL, RETROGRADE, and CONTINUOUS phases", () => {
-  const { Orrery } = loadModule("orrery.js");
-  const orrery = new Orrery();
+  const { OrreryMechanism } = loadModule("orrery.js");
+  const orrery = new OrreryMechanism();
 
   orrery.update(1, false);
   assert.deepEqual(
