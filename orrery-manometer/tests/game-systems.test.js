@@ -432,7 +432,7 @@ test("orrery countdown reports NORMAL, RETROGRADE, and CONTINUOUS phases", () =>
   orrery.reset();
   orrery.update(2, true);
   const normal = orrery.getCountdown();
-  assert.equal(normal.label, "RETROGRADE IN");
+  assert.equal(normal.label, "NORMAL");
   assert.ok(normal.seconds > 6 && normal.seconds <= 7);
 
   orrery.update(8, true);
