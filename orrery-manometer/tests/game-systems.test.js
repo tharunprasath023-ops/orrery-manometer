@@ -653,3 +653,11 @@ test("GameAudio clamps volume, toggles mute, and resumes suspended AudioContext"
   audio.setMuted(false);
   assert.equal(fakeGain.value, 0.5);
 });
+
+test("OrreryConfig defines valid world bounds, patrol range, and tank geometry", () => {
+  const { OrreryConfig } = loadModule("config.js");
+
+  assert.ok(OrreryConfig.world.playerBounds.minimumX < OrreryConfig.world.playerBounds.maximumX);
+  assert.ok(OrreryConfig.world.sentryPatrol.minimumX < OrreryConfig.world.sentryPatrol.maximumX);
+  assert.equal(OrreryConfig.world.tanks.length, 2);
+});
