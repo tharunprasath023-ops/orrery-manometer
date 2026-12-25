@@ -558,3 +558,58 @@ test("sentry reverses at patrol bounds and enters ALERT when player is spotted",
   assert.equal(sentry.state, "ALERT");
   assert.equal(stealth.alert, 100);
 });
+
+test("UIManager updates timer, lives, and semantic HUD state classes", () => {
+  const elements = new Map();
+  const makeEl = (id) => {
+    const classes = new Set();
+    const el = {
+      id,
+      textContent: "",
+      style: {},
+      classList: {
+        toggle(name, force) {
+          if (force) classes.add(name);
+          else classes.delete(name);
+        },
+        contains(name) {
+          return classes.has(name);
+        }
+      }
+    };
+    elements.set(id, el);
+    return el;
+  };
+  ["hudTimer", "hudLives", "hudObjective", "noiseFill", "sentryStatus", "alertFill", "pressureStatus"]
+    .forEach(makeEl);
+
+  const sandbox = {
+    document: { getElementById: (id) => elements.get(id) || null }
+  };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(
+    fs.readFileSync(path.join(projectRoot, "js", "ui.js"), "utf8"),
+    sandbox,
+    { filename: "ui.js" }
+  );
+
+  const ui = new sandbox.OrreryUI();
+  ui.setTimer(125);
+  assert.equal(elements.get("hudTimer").textContent, "02:05");
+
+  ui.setLives(-2);
+  assert.equal(elements.get("hudLives").textContent, "0");
+
+  ui.setNoise(85);
+  assert.equal(elements.get("noiseFill").style.width, "85%");
+  assert.equal(elements.get("noiseFill").classList.contains("noise-high"), true);
+
+  ui.setSentry("ALERT", 90);
+  assert.equal(elements.get("sentryStatus").classList.contains("sentry-alert"), true);
+  assert.equal(elements.get("alertFill").classList.contains("alert-high"), true);
+
+  ui.setPressureWarning("CRITICAL");
+  assert.equal(elements.get("pressureStatus").textContent, "CRITICAL PRESSURE");
+  assert.equal(elements.get("pressureStatus").classList.contains("pressure-critical"), true);
+});
