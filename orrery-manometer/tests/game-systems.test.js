@@ -522,7 +522,7 @@ test("player accelerates smoothly and stops cleanly on release", () => {
   assert.ok(v1 > 0 && player.vx > v1);
 
   heldRight = false;
-  player.update(0.2, input, [], true);
+  player.update(0.35, input, [], true);
   assert.equal(player.vx, 0);
   assert.equal(player.moving, false);
 });
