@@ -418,3 +418,25 @@ test("pressure status reports LOW, SAFE, WARNING, and CRITICAL thresholds", () =
   tank.pressure = 100;
   assert.equal(system.getStatus(tank), "CRITICAL");
 });
+
+test("orrery countdown reports NORMAL, RETROGRADE, and CONTINUOUS phases", () => {
+  const { Orrery } = loadModule("orrery.js");
+  const orrery = new Orrery();
+
+  orrery.update(1, false);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(orrery.getCountdown())),
+    { label: "CONTINUOUS", seconds: 0 }
+  );
+
+  orrery.reset();
+  orrery.update(2, true);
+  const normal = orrery.getCountdown();
+  assert.equal(normal.label, "RETROGRADE IN");
+  assert.ok(normal.seconds > 6 && normal.seconds <= 7);
+
+  orrery.update(8, true);
+  const retro = orrery.getCountdown();
+  assert.equal(retro.label, "RETROGRADE");
+  assert.ok(retro.seconds > 3 && retro.seconds <= 4);
+});
