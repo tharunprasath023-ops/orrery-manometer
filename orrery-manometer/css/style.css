@@ -598,3 +598,16 @@ kbd {
     transform-origin: top right;
   }
 }
+
+/* HUD Semantic State Indicators */
+.pressure-safe { color: #8de0a8; }
+.pressure-warning { color: #f4c15d; text-shadow: 0 0 8px rgba(244, 193, 93, 0.45); }
+.pressure-critical { color: #ff6b6b; text-shadow: 0 0 10px rgba(255, 107, 107, 0.65); animation: hudPulse 0.9s ease-in-out infinite; }
+.sentry-investigating { color: #f4c15d; }
+.sentry-alert { color: #ff6b6b; text-shadow: 0 0 8px rgba(255, 107, 107, 0.6); }
+.noise-high, .alert-high { filter: brightness(1.2) saturate(1.25); }
+
+@keyframes hudPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}
