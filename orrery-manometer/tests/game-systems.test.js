@@ -387,3 +387,34 @@ test("invalid saved settings fall back to defaults", () => {
     { volume: 0.65, muted: false, quality: "standard" }
   );
 });
+
+test("releasePressure lowers tank pressures without going below minimum", () => {
+  const { OrreryPressureSystem } = loadModule("pressureSystem.js");
+  const system = new OrreryPressureSystem();
+  system.tanks[0].pressure = 50;
+  system.tanks[1].pressure = 8;
+
+  system.releasePressure();
+
+  assert.equal(system.tanks[0].pressure, 38);
+  assert.equal(system.tanks[1].pressure, 0);
+  assert.equal(system.valve.released, true);
+});
+
+test("pressure status reports LOW, SAFE, WARNING, and CRITICAL thresholds", () => {
+  const { OrreryPressureSystem } = loadModule("pressureSystem.js");
+  const system = new OrreryPressureSystem();
+  const tank = system.tanks[0];
+
+  tank.pressure = 3;
+  assert.equal(system.getStatus(tank), "LOW");
+
+  tank.pressure = 50;
+  assert.equal(system.getStatus(tank), "SAFE");
+
+  tank.pressure = 85;
+  assert.equal(system.getStatus(tank), "WARNING");
+
+  tank.pressure = 100;
+  assert.equal(system.getStatus(tank), "CRITICAL");
+});
