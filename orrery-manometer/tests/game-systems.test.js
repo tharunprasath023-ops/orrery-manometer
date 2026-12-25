@@ -613,3 +613,43 @@ test("UIManager updates timer, lives, and semantic HUD state classes", () => {
   assert.equal(elements.get("pressureStatus").textContent, "CRITICAL PRESSURE");
   assert.equal(elements.get("pressureStatus").classList.contains("pressure-critical"), true);
 });
+
+test("GameAudio clamps volume, toggles mute, and resumes suspended AudioContext", () => {
+  let resumed = false;
+  const fakeGain = {
+    value: 0,
+    setTargetAtTime(v) { this.value = v; }
+  };
+  const fakeContext = {
+    state: "suspended",
+    currentTime: 0,
+    destination: {},
+    createGain: () => ({ gain: fakeGain, connect() {} }),
+    resume: () => { resumed = true; return Promise.resolve(); }
+  };
+  const sandbox = {
+    AudioContext: function () { return fakeContext; }
+  };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(
+    fs.readFileSync(path.join(projectRoot, "js", "audio.js"), "utf8"),
+    sandbox,
+    { filename: "audio.js" }
+  );
+
+  const audio = new sandbox.OrreryAudio();
+  audio.setVolume(2);
+  assert.equal(audio.volume, 1);
+  audio.setVolume(-1);
+  assert.equal(audio.volume, 0);
+
+  audio.setVolume(0.5);
+  audio.ensure();
+  assert.equal(resumed, true);
+
+  audio.setMuted(true);
+  assert.equal(fakeGain.value, 0);
+  audio.setMuted(false);
+  assert.equal(fakeGain.value, 0.5);
+});
