@@ -50,3 +50,25 @@ This log tracks genuine development sessions, completed milestones, test verific
 - **Tests Performed:** `node --test orrery-manometer/tests/game-systems.test.js` (25/25 passing)
 - **Commits:** `99ad787`, `f947a72`, `0beefbb`, `b9b8370`, `b470273`, `d8e93bb`, `bfca91f`, `9b6ab2f`
 - **Next Development Task:** Continue expanding gameplay polish, audio/UI integration, and automated test coverage toward 50+ total commits.
+
+### 2026-12-25 (Continued) — Touch Controls, Key Sensitivity & UX Polish
+- **Milestone:** Milestone 3 – Player System / Milestone 9 – UI and Audio / Milestone 10 – Final Improvements
+- **Features Developed:**
+  - Wired `ui.setPressureWarning()` semantic classes and `audio.warning()` cue into `game.js`.
+  - Added `InputManager` touch-to-pointer canvas mapping, virtual key support (`setVirtualKey`, `getHorizontalAxis`), and `window.blur` input reset (`input.js`).
+  - Added smooth velocity acceleration/deceleration and `setSensitivity()` scaling to `Player` (`player.js`).
+  - Persisted and validated `sensitivity` (`0.6`–`1.5`) in `storage.js`.
+  - Added Control Sensitivity slider and on-screen Touch Controls overlay (`#touchControls`) in `index.html`, `main.js`, and `style.css`, plus `touch-action: none` and `focus-visible` accessibility rings.
+  - Fixed `Escape` key pause/resume handling in `main.js`.
+- **Files Modified:**
+  - `orrery-manometer/js/game.js`
+  - `orrery-manometer/js/input.js`
+  - `orrery-manometer/js/player.js`
+  - `orrery-manometer/js/storage.js`
+  - `orrery-manometer/js/main.js`
+  - `orrery-manometer/index.html`
+  - `orrery-manometer/css/style.css`
+  - `orrery-manometer/tests/game-systems.test.js`
+- **Tests Performed:** `node --test orrery-manometer/tests/game-systems.test.js` (30/30 passing)
+- **Commits:** `084f6af`, `150d134`, `966b7c6`, `ab93734`, `73a3a14`, `f6a1946`, `1e9701c`, `6ed0cbe`, `a5a9760`, `b8d9e70`
+- **Next Development Task:** Continue refining gameplay polish, visual effects, and documentation toward 50+ total commits.
