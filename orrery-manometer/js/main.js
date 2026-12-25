@@ -20,10 +20,12 @@
   let quality = settings.quality;
 
   document.getElementById("volume").value = String(Math.round(settings.volume * 100));
+  document.getElementById("sensitivity").value = String(Math.round(settings.sensitivity * 100));
   document.getElementById("mute").checked = settings.muted;
   document.getElementById("quality").value = settings.quality;
   audio.setVolume(settings.volume);
   audio.setMuted(settings.muted);
+  gameWorld.player.setSensitivity(settings.sensitivity);
 
   const levels = [
     { name: "THE BRASS ENTRANCE", locked: false },
@@ -295,6 +297,7 @@
     state = "game";
     showScreen("");
     hud.classList.add("visible");
+    syncTouchControls();
     gameWorld.start(number);
     document.getElementById("hudLevel").textContent = String(number).padStart(2, "0");
     document.getElementById("hudObjective").textContent =
@@ -315,10 +318,12 @@
 
   document.getElementById("pauseButton").addEventListener("click", () => {
     state = "paused";
+    syncTouchControls();
     showScreen("pauseMenu");
   });
   document.getElementById("resumeButton").addEventListener("click", () => {
     state = "game";
+    syncTouchControls();
     showScreen("");
   });
   document.getElementById("restartButton").addEventListener("click", () => {
@@ -326,17 +331,20 @@
     showScreen("");
     gameWorld.start(level);
     state = "game";
+    syncTouchControls();
   });
   document.getElementById("pauseMenuButton").addEventListener("click", () => {
     state = "menu";
     gameWorld.stop();
     hud.classList.remove("visible");
+    syncTouchControls();
     showScreen("mainMenu");
   });
   document.getElementById("victoryMenuButton").addEventListener("click", () => {
     state = "menu";
     gameWorld.stop();
     hud.classList.remove("visible");
+    syncTouchControls();
     showScreen("mainMenu");
   });
   document.getElementById("gameOverScreen").addEventListener("click", (event) => {
@@ -344,12 +352,14 @@
     state = "menu";
     gameWorld.stop();
     hud.classList.remove("visible");
+    syncTouchControls();
     showScreen("mainMenu");
   });
   document.getElementById("gameOverRestart").addEventListener("click", () => {
     showScreen("");
     gameWorld.restartFromCheckpoint();
     state = "game";
+    syncTouchControls();
   });
   document.getElementById("nextLevelButton").addEventListener("click", () => {
     const next = gameWorld.level < 5 ? gameWorld.level + 1 : 1;
@@ -366,6 +376,13 @@
   document.getElementById("volume").addEventListener("change", () => {
     gameWorld.storage.saveSettings(settings);
   });
+  document.getElementById("sensitivity").addEventListener("input", (event) => {
+    settings.sensitivity = Number(event.target.value) / 100;
+    gameWorld.player.setSensitivity(settings.sensitivity);
+  });
+  document.getElementById("sensitivity").addEventListener("change", () => {
+    gameWorld.storage.saveSettings(settings);
+  });
   document.getElementById("mute").addEventListener("change", (event) => {
     settings.muted = event.target.checked;
     audio.setMuted(settings.muted);
@@ -377,24 +394,63 @@
     gameWorld.storage.saveSettings(settings);
   });
 
-  window.addEventListener("resize", resize);
+  const touchControls = document.getElementById("touchControls");
+  const isTouchDevice = () => "ontouchstart" in window || navigator.maxTouchPoints > 0 || window.innerWidth <= 900;
+
+  function syncTouchControls() {
+    if (!touchControls) return;
+    const active = state === "game" && hud.classList.contains("visible") && isTouchDevice();
+    touchControls.classList.toggle("visible", active);
+  }
+
+  document.querySelectorAll(".touch-btn[data-key]").forEach((button) => {
+    const key = button.getAttribute("data-key");
+    const press = (event) => {
+      event.preventDefault();
+      button.classList.add("active");
+      input.setVirtualKey(key, true);
+    };
+    const release = (event) => {
+      event.preventDefault();
+      button.classList.remove("active");
+      input.setVirtualKey(key, false);
+    };
+    button.addEventListener("touchstart", press, { passive: false });
+    button.addEventListener("touchend", release, { passive: false });
+    button.addEventListener("touchcancel", release, { passive: false });
+    button.addEventListener("mousedown", press);
+    button.addEventListener("mouseup", release);
+    button.addEventListener("mouseleave", () => {
+      button.classList.remove("active");
+      input.setVirtualKey(key, false);
+    });
+  });
+
+  window.addEventListener("resize", () => {
+    resize();
+    syncTouchControls();
+  });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && state === "game") {
-      if (gameWorld.panelOpen) {
-        gameWorld.closeTankPanel();
-        return;
-      }
-      if (gameWorld.orreryOpen) {
-        gameWorld.closeOrreryPanel();
-        return;
-      }
+    if (event.key === "Escape") {
       if (state === "paused") {
         state = "game";
         showScreen("");
+        syncTouchControls();
         return;
       }
-      state = "paused";
-      showScreen("pauseMenu");
+      if (state === "game") {
+        if (gameWorld.panelOpen) {
+          gameWorld.closeTankPanel();
+          return;
+        }
+        if (gameWorld.orreryOpen) {
+          gameWorld.closeOrreryPanel();
+          return;
+        }
+        state = "paused";
+        showScreen("pauseMenu");
+        syncTouchControls();
+      }
     }
   });
 
