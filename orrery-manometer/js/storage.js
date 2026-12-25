@@ -38,7 +38,7 @@
     }
 
     defaultSettings() {
-      return { volume: 0.65, muted: false, quality: "standard" };
+      return { volume: 0.65, muted: false, quality: "standard", sensitivity: 1 };
     }
 
     normalizeSettings(settings) {
@@ -52,7 +52,10 @@
         muted: typeof value.muted === "boolean" ? value.muted : false,
         quality: ["high", "standard", "low"].includes(value.quality)
           ? value.quality
-          : "standard"
+          : "standard",
+        sensitivity: Number.isFinite(value.sensitivity)
+          ? Math.round(Math.max(0.6, Math.min(1.5, value.sensitivity)) * 100) / 100
+          : 1
       };
     }
 

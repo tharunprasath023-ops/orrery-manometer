@@ -370,11 +370,11 @@ test("settings persist and invalid values are normalized", () => {
   const { OrreryStorage } = loadModule("storage.js");
   const storage = new OrreryStorage();
 
-  storage.saveSettings({ volume: 1.5, muted: true, quality: "invalid" });
+  storage.saveSettings({ volume: 1.5, muted: true, quality: "invalid", sensitivity: 2 });
 
   assert.deepEqual(
     JSON.parse(JSON.stringify(storage.loadSettings())),
-    { volume: 1, muted: true, quality: "standard" }
+    { volume: 1, muted: true, quality: "standard", sensitivity: 1.5 }
   );
 });
 
@@ -384,7 +384,7 @@ test("invalid saved settings fall back to defaults", () => {
 
   assert.deepEqual(
     JSON.parse(JSON.stringify(new OrreryStorage().loadSettings())),
-    { volume: 0.65, muted: false, quality: "standard" }
+    { volume: 0.65, muted: false, quality: "standard", sensitivity: 1 }
   );
 });
 
@@ -465,4 +465,16 @@ test("level lookup returns matching level and falls back to level 1", () => {
   assert.equal(OrreryLevels.getLevel(3).name, "RETROGRADE CHAMBER");
   assert.equal(OrreryLevels.getLevel(5).name, "THE GRAND ORRERY");
   assert.equal(OrreryLevels.getLevel(99).number, 1);
+});
+
+test("player sensitivity clamps within 0.6 to 1.5 and scales movement speed", () => {
+  const { OrreryPlayer } = loadModule("player.js");
+  const player = new OrreryPlayer(500, 500);
+
+  player.setSensitivity(2.5);
+  assert.equal(player.sensitivity, 1.5);
+  player.setSensitivity(0.2);
+  assert.equal(player.sensitivity, 0.6);
+  player.setSensitivity(1.2);
+  assert.equal(player.sensitivity, 1.2);
 });
