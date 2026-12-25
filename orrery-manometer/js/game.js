@@ -208,8 +208,11 @@
       document.getElementById("selectedPressure").textContent = tank.pressure.toFixed(1);
       document.getElementById("gaugeValue").textContent = Math.round(tank.pressure);
       document.getElementById("gaugeNeedle").style.transform = "rotate(" + angle + "deg)";
-      document.getElementById("pressureStatus").textContent = status + " PRESSURE";
-      document.getElementById("pressureStatus").className = status.toLowerCase();
+      this.ui.setPressureWarning(status);
+      if ((status === "WARNING" || status === "CRITICAL") && this.lastPressureStatus !== status) {
+        this.audio.warning();
+      }
+      this.lastPressureStatus = status;
       document.getElementById("connectedTank").textContent = connected.name;
       document.getElementById("safeLimit").textContent = tank.safe + " BAR";
       document.getElementById("valveStatus").textContent =
