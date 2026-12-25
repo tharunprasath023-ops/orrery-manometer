@@ -14,7 +14,7 @@ This log tracks genuine development sessions, completed milestones, test verific
 - [x] **Milestone 6 – Retrograde System** (Normal & retrograde rotation, alignment windows)
 - [x] **Milestone 7 – Sentry AI and Stealth** (Patrol AI, discrete noise detection, investigation, hiding)
 - [x] **Milestone 8 – Level Development** (Multi-level progression & checkpoints)
-- [ ] **Milestone 9 – UI and Audio** (HUD polish, pause/restart, scoring, Web Audio controls)
+- [x] **Milestone 9 – UI and Audio** (HUD polish, pause/restart, scoring, Web Audio controls)
 - [ ] **Milestone 10 – Final Improvements** (Animations, performance, bug fixes, responsive design, final README & release)
 
 ---
@@ -72,3 +72,16 @@ This log tracks genuine development sessions, completed milestones, test verific
 - **Tests Performed:** `node --test orrery-manometer/tests/game-systems.test.js` (30/30 passing)
 - **Commits:** `084f6af`, `150d134`, `966b7c6`, `ab93734`, `73a3a14`, `f6a1946`, `1e9701c`, `6ed0cbe`, `a5a9760`, `b8d9e70`
 - **Next Development Task:** Continue refining gameplay polish, visual effects, and documentation toward 50+ total commits.
+
+### 2026-12-25 (Continued) — Physics, Sentry & Documentation
+- **Milestone:** Milestone 7 – Sentry AI and Stealth / Milestone 10 – Final Improvements
+- **Features Developed:**
+  - Added unit tests for `OrreryPhysics` (`clamp`, `distance`, `moveWithCollision`) and `SentryAI` patrol reversal & `ALERT` transition (`tests/game-systems.test.js`).
+  - Updated `README.md` with touch controls documentation and Node.js test runner instructions.
+- **Files Modified:**
+  - `orrery-manometer/tests/game-systems.test.js`
+  - `README.md`
+  - `DEVELOPMENT_LOG.md`
+- **Tests Performed:** `node --test orrery-manometer/tests/game-systems.test.js` (32/32 passing)
+- **Commits:** `a534b92`, `02818bc`
+- **Next Development Task:** Continue toward 50+ total commits with final Milestone 10 polish and verification.
